@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Humus — Tienda</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0a1628; --navy-mid: #112240; --navy-light: #1d3461;
+      --blue: #1e5cad; --blue-bright: #2d7dd2; --accent: #4fa3e0;
+      --white: #ffffff; --off-white: #f4f7fc; --gray: #8ba0bb;
+      --light-gray: #dde6f0; --success: #2ecc71; --error: #e74c3c;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--off-white); color: var(--navy); }
+
+    /* NAV */
+    nav {
+      background: var(--navy-mid);
+      padding: 0 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-brand .icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--blue), var(--accent));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .nav-brand span {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 900; color: var(--white);
+    }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-user {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--gray); font-size: 14px;
+    }
+    .nav-user strong { color: var(--white); }
+    .nav-btn {
+      padding: 8px 18px;
+      border-radius: 8px;
+      border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .nav-btn.orders {
+      background: rgba(79,163,224,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(79,163,224,0.3);
+    }
+    .nav-btn.orders:hover { background: rgba(79,163,224,0.25); }
+    .nav-btn.logout {
+      background: rgba(231,76,60,0.1);
+      color: #e74c3c;
+      border: 1px solid rgba(231,76,60,0.2);
+    }
+    .nav-btn.logout:hover { background: rgba(231,76,60,0.2); }
+    .cart-btn {
+      position: relative;
+      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      color: var(--white);
+      border: none; border-radius: 10px;
+      padding: 9px 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cart-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(30,92,173,0.4); }
+    .cart-badge {
+      background: #e74c3c; color: white;
+      border-radius: 50%; width: 20px; height: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+      padding: 52px 40px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 900; color: var(--white);
+      margin-bottom: 10px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--gray); font-size: 15px; }
+
+    /* PRODUCTS */
+    main { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; font-weight: 700;
+      color: var(--navy); margin-bottom: 24px;
+    }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+    .product-card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(10,22,40,0.08);
+      transition: all 0.25s;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(10,22,40,0.14);
+    }
+    .product-image {
+      height: 160px;
+      background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 56px;
+    }
+    .product-body { padding: 20px; }
+    .product-name {
+      font-weight: 600; font-size: 16px;
+      color: var(--navy); margin-bottom: 6px;
+    }
+    .product-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700;
+      color: var(--blue); margin-bottom: 6px;
+    }
+    .product-stock {
+      font-size: 12px; color: var(--gray);
+      margin-bottom: 16px;
+    }
+    .product-stock.low { color: #e67e22; }
+    .product-stock.out { color: var(--error); }
+    .qty-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .qty-btn {
+      width: 32px; height: 36px;
+      border: 2px solid var(--light-gray);
+      border-radius: 8px; background: transparent;
+      cursor: pointer; font-size: 18px; font-weight: 700;
+      color: var(--navy); transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .qty-btn:hover { border-color: var(--blue); color: var(--blue); background: rgba(30,92,173,0.05); }
+    .qty-input {
+      width: 64px; height: 36px;
+      border: 2px solid var(--light-gray);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 600;
+      color: var(--navy); text-align: center;
+      background: var(--off-white);
+      outline: none; transition: all 0.2s;
+      -moz-appearance: textfield;
+    }
+    .qty-input:focus { border-color: var(--blue); background: var(--white); box-shadow: 0 0 0 3px rgba(30,92,173,0.08); }
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .btn-add {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      color: var(--white);
+      border: none; border-radius: 9px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-add:hover { opacity: 0.9; }
+    .btn-add:disabled { background: var(--light-gray); color: var(--gray); cursor: not-allowed; }
+    .loading { text-align: center; padding: 60px; color: var(--gray); }
+
+    /* CART DRAWER */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200; opacity: 0;
+      pointer-events: none; transition: opacity 0.3s;
+    }
+    .overlay.show { opacity: 1; pointer-events: all; }
+    .cart-drawer {
+      position: fixed; right: 0; top: 0; bottom: 0;
+      width: 420px;
+      background: var(--white);
+      z-index: 201;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      display: flex; flex-direction: column;
+      box-shadow: -8px 0 40px rgba(0,0,0,0.2);
+    }
+    .cart-drawer.open { transform: translateX(0); }
+    .cart-header {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--light-gray);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .cart-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: var(--navy);
+    }
+    .close-btn {
+      width: 36px; height: 36px;
+      border: none; background: var(--off-white);
+      border-radius: 8px; cursor: pointer;
+      font-size: 18px; display: flex;
+      align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .close-btn:hover { background: var(--light-gray); }
+    .cart-items { flex: 1; overflow-y: auto; padding: 20px 28px; }
+    .cart-empty {
+      text-align: center; padding: 40px 0;
+      color: var(--gray); font-size: 14px;
+    }
+    .cart-item {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--off-white);
+    }
+    .cart-item-icon {
+      width: 44px; height: 44px;
+      background: var(--off-white); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-size: 14px; font-weight: 600; color: var(--navy); }
+    .cart-item-price { font-size: 13px; color: var(--blue); font-weight: 500; }
+    .cart-item-qty {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .qty-sm {
+      width: 28px; height: 28px;
+      border: 1px solid var(--light-gray); border-radius: 6px;
+      background: transparent; cursor: pointer;
+      font-size: 14px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qty-sm:hover { border-color: var(--blue); }
+    .cart-remove {
+      background: none; border: none; cursor: pointer;
+      color: var(--gray); font-size: 16px; padding: 4px;
+      transition: color 0.2s;
+    }
+    .cart-remove:hover { color: var(--error); }
+    .cart-footer { padding: 20px 28px; border-top: 1px solid var(--light-gray); }
+    .cart-total {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 16px;
+    }
+    .cart-total span { font-size: 15px; color: var(--gray); }
+    .cart-total strong {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; color: var(--navy);
+    }
+    .cart-form label {
+      font-size: 11px; font-weight: 600; color: var(--navy-mid);
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 6px; display: block;
+    }
+    .cart-form input, .cart-form select {
+      width: 100%; padding: 10px 14px;
+      border: 2px solid var(--light-gray); border-radius: 8px;
+      font-family: 'DM Sans', sans-serif; font-size: 13px;
+      color: var(--navy); background: var(--off-white);
+      margin-bottom: 12px; outline: none;
+    }
+    .cart-form input:focus, .cart-form select:focus {
+      border-color: var(--blue);
+    }
+    .btn-checkout {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      color: var(--white); border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-checkout:hover { box-shadow: 0 6px 20px rgba(30,92,173,0.4); }
+    .btn-checkout:disabled { opacity: 0.6; cursor: not-allowed; }
+    .alert-banner {
+      padding: 10px 14px; border-radius: 8px;
+      font-size: 13px; margin-bottom: 12px; display: none;
+    }
+    .alert-banner.error { background: #fdf0ef; color: var(--error); border: 1px solid #f5c6c2; }
+    .alert-banner.success { background: #edfaf3; color: #1a7f4e; border: 1px solid #b3e8cc; }
+    .alert-banner.show { display: block; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="icon">🌱</div>
+    <span>Humus</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user">Hola, <strong id="navNombre">...</strong></div>
+    <button class="nav-btn orders" onclick="window.location.href='mis-ordenes.html'">📋 Mis Órdenes</button>
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Carrito
+      <div class="cart-badge" id="cartBadge">0</div>
+    </button>
+    <button class="nav-btn logout" onclick="logout()">Salir</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Catálogo de <span>Productos</span></h1>
+  <p>Selecciona los productos que deseas y agrégalos al carrito</p>
+</div>
+
+<main>
+  <p class="section-title">Productos disponibles</p>
+  <div class="products-grid" id="productsGrid">
+    <div class="loading">Cargando productos... 🌱</div>
+  </div>
+</main>
+
+<!-- Overlay + Cart Drawer -->
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>🛒 Tu Carrito</h3>
+    <button class="close-btn" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Tu carrito está vacío</div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total:</span>
+      <strong id="cartTotal">$0</strong>
+    </div>
+    <div class="cart-form">
+      <label>Dirección de entrega</label>
+      <input type="text" id="direccion" placeholder="Calle, barrio, ciudad"/>
+      <label>Método de pago</label>
+      <select id="metodoPago">
+        <option value="efectivo">Efectivo</option>
+        <option value="transferencia">Transferencia</option>
+        <option value="tarjeta">Tarjeta</option>
+      </select>
+    </div>
+    <div class="alert-banner error" id="cartError"></div>
+    <div class="alert-banner success" id="cartSuccess"></div>
+    <button class="btn-checkout" id="btnCheckout" onclick="crearOrden()">Confirmar Pedido</button>
+  </div>
+</div>
+
+<script>
+  const API_PRODUCTOS = 'http://192.168.100.2:3000';
+  const API_ORDENES = 'http://192.168.100.2:3002';
+
+  // Verificar sesión
+  const sesionRaw = localStorage.getItem('usuario');
+  if (!sesionRaw) { window.location.href = 'index.html'; }
+  const sesion = JSON.parse(sesionRaw);
+  document.getElementById('navNombre').textContent = sesion.nombre;
+
+  let carrito = []; // { id, nombre, precio, cantidad, stock }
+  let productosData = [];
+
+  function logout() {
+    localStorage.removeItem('usuario');
+    window.location.href = 'index.html';
+  }
+
+  async function cargarProductos() {
+    try {
+      const res = await fetch(`${API_PRODUCTOS}/productos`);
+      productosData = await res.json();
+      renderProductos();
+    } catch {
+      document.getElementById('productsGrid').innerHTML =
+        '<p style="color:var(--error);padding:20px">Error al cargar productos. Verifica el microservicio en puerto 3000.</p>';
+    }
+  }
+
+  function getEmoji(nombre) {
+    const n = nombre.toLowerCase();
+    if (n.includes('500')) return '🪴';
+    if (n.includes('1kg')) return '🌿';
+    if (n.includes('5kg')) return '🌱';
+    if (n.includes('10kg')) return '🌳';
+    return '🪹';
+  }
+
+  function renderProductos() {
+    const grid = document.getElementById('productsGrid');
+    if (!productosData.length) {
+      grid.innerHTML = '<p style="color:var(--gray);padding:20px">No hay productos disponibles.</p>';
+      return;
+    }
+    grid.innerHTML = productosData.map(p => {
+      const stockClass = p.cantidad === 0 ? 'out' : p.cantidad < 5 ? 'low' : '';
+      const stockText = p.cantidad === 0 ? '❌ Sin stock' : p.cantidad < 5 ? `⚠️ Solo ${p.cantidad} disponibles` : `✅ ${p.cantidad} en stock`;
+      return `
+        <div class="product-card">
+          <div class="product-image">${getEmoji(p.nombre)}</div>
+          <div class="product-body">
+            <div class="product-name">${p.nombre}</div>
+            <div class="product-price">$${Number(p.precio).toLocaleString('es-CO')}</div>
+            <div class="product-stock ${stockClass}">${stockText}</div>
+            <div class="qty-row">
+              <button class="qty-btn" onclick="changeQty(${p.id}, -1)">−</button>
+              <input
+                type="number"
+                class="qty-input"
+                id="qty-${p.id}"
+                value=""
+                placeholder="1"
+                min="1"
+                max="${p.cantidad}"
+                oninput="validarQty(this, ${p.cantidad})"
+              />
+              <button class="qty-btn" onclick="changeQty(${p.id}, 1)">+</button>
+            </div>
+            <button class="btn-add" onclick="agregarAlCarrito(${p.id})" ${p.cantidad === 0 ? 'disabled' : ''}>
+              ${p.cantidad === 0 ? 'Sin stock' : 'Agregar al carrito'}
+            </button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function validarQty(input, max) {
+  if (input.value === '') return;
+
+  let val = parseInt(input.value);
+
+  if (isNaN(val)) return;
+  if (val < 1) input.value = 1;
+  if (val > max) input.value = max;
+}
+
+  function changeQty(id, delta) {
+    const el = document.getElementById(`qty-${id}`);
+    const prod = productosData.find(p => p.id === id);
+    let val = parseInt(el.value) + delta;
+    val = Math.max(1, Math.min(val, prod.cantidad));
+    el.value = val;
+  }
+
+  function agregarAlCarrito(id) {
+    const prod = productosData.find(p => p.id === id);
+    const inputEl = document.getElementById(`qty-${id}`);
+    let qty = parseInt(inputEl.value);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    if (qty > prod.cantidad) qty = prod.cantidad;
+    inputEl.value = qty;
+
+    const existe = carrito.find(c => c.id === id);
+    if (existe) {
+      existe.cantidad = Math.min(existe.cantidad + qty, prod.cantidad);
+    } else {
+      carrito.push({ id: prod.id, nombre: prod.nombre, precio: prod.precio, cantidad: qty, stock: prod.cantidad });
+    }
+    actualizarCarrito();
+    // Feedback visual
+    const btn = document.querySelector(`[onclick="agregarAlCarrito(${id})"]`);
+    const orig = btn.textContent;
+    btn.textContent = '✓ Agregado';
+    btn.style.background = '#2ecc71';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1200);
+  }
+
+  function actualizarCarrito() {
+    const badge = document.getElementById('cartBadge');
+    const total = carrito.reduce((s, c) => s + c.precio * c.cantidad, 0);
+    badge.textContent = carrito.reduce((s, c) => s + c.cantidad, 0);
+    document.getElementById('cartTotal').textContent = `$${total.toLocaleString('es-CO')}`;
+    renderCarrito();
+  }
+
+  function renderCarrito() {
+    const el = document.getElementById('cartItems');
+    if (!carrito.length) {
+      el.innerHTML = '<div class="cart-empty">🛒 Tu carrito está vacío</div>';
+      return;
+    }
+    el.innerHTML = carrito.map(c => `
+      <div class="cart-item">
+        <div class="cart-item-icon">${getEmoji(c.nombre)}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${c.nombre}</div>
+          <div class="cart-item-price">$${(Number(c.precio) * c.cantidad).toLocaleString('es-CO')}</div>
+        </div>
+        <div class="cart-item-qty">
+          <button class="qty-sm" onclick="cambiarCantCarrito(${c.id}, -1)">−</button>
+          <span>${c.cantidad}</span>
+          <button class="qty-sm" onclick="cambiarCantCarrito(${c.id}, 1)">+</button>
+        </div>
+        <button class="cart-remove" onclick="eliminarDelCarrito(${c.id})">🗑</button>
+      </div>`).join('');
+  }
+
+  function cambiarCantCarrito(id, delta) {
+    const item = carrito.find(c => c.id === id);
+    if (!item) return;
+    item.cantidad = Math.max(1, Math.min(item.cantidad + delta, item.stock));
+    actualizarCarrito();
+  }
+
+  function eliminarDelCarrito(id) {
+    carrito = carrito.filter(c => c.id !== id);
+    actualizarCarrito();
+  }
+
+  function toggleCart() {
+    document.getElementById('cartDrawer').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  function showCartAlert(type, msg) {
+    const err = document.getElementById('cartError');
+    const suc = document.getElementById('cartSuccess');
+    err.classList.remove('show'); suc.classList.remove('show');
+    if (type === 'error') { err.textContent = msg; err.classList.add('show'); }
+    else { suc.textContent = msg; suc.classList.add('show'); }
+  }
+
+  async function crearOrden() {
+    if (!carrito.length) { showCartAlert('error', 'Agrega productos al carrito primero.'); return; }
+    const btn = document.getElementById('btnCheckout');
+    btn.disabled = true; btn.textContent = 'Procesando...';
+    try {
+      const res = await fetch(`${API_ORDENES}/ordenes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          usuario: sesion.usuario,
+          items: carrito.map(c => ({ id: c.id, cantidad: c.cantidad })),
+          direccionEntrega: document.getElementById('direccion').value,
+          metodoPago: document.getElementById('metodoPago').value
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showCartAlert('success', `✅ Orden #${data.ordenId} creada. Total: $${Number(data.total).toLocaleString('es-CO')}`);
+        carrito = [];
+        actualizarCarrito();
+        cargarProductos(); // refrescar stock
+      } else {
+        showCartAlert('error', data.error || 'Error al crear la orden.');
+      }
+    } catch {
+      showCartAlert('error', 'No se pudo conectar al servidor de órdenes (puerto 3002).');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Confirmar Pedido';
+    }
+  }
+
+  cargarProductos();
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+version: '3.8'
+
+services:
+
+  # ── Base de datos ─────────────────────────────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: humus-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: clavesql
+      MYSQL_DATABASE: humus
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+    networks:
+      - humus-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pclavesql"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ── Microservicios back ──────────────────────────────────────────────────
+  productos:
+    build: ./back/productos
+    container_name: humus-productos
+    ports:
+      - "3000:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - humus-net
+
+  usuarios:
+    build: ./back/usuarios
+    container_name: humus-usuarios
+    ports:
+      - "3001:3001"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - humus-net
+
+  ordenes:
+    build: ./back/ordenes
+    container_name: humus-ordenes
+    ports:
+      - "3002:3002"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      productos:
+        condition: service_started
+      usuarios:
+        condition: service_started
+    networks:
+      - humus-net
+
+  # ── Frontend ─────────────────────────────────────────────────────────────
+  front:
+    build: ./front
+    container_name: humus-front
+    ports:
+      - "8080:80"
+    networks:
+      - humus-net
+
+  # ── Apache Spark Master ──────────────────────────────────────────────────
+  spark-master:
+    image: bitnami/spark:3.5
+    container_name: humus-spark-master
+    environment:
+      - SPARK_MODE=master
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+    ports:
+      - "8081:8080"   # Spark UI
+      - "7077:7077"   # Spark master port
+    volumes:
+      - ./spark:/spark-job
+      - spark_output:/spark-output
+    networks:
+      - humus-net
+
+  # ── Apache Spark Worker ──────────────────────────────────────────────────
+  spark-worker:
+    image: bitnami/spark:3.5
+    container_name: humus-spark-worker
+    environment:
+      - SPARK_MODE=worker
+      - SPARK_MASTER_URL=spark://spark-master:7077
+      - SPARK_WORKER_MEMORY=1G
+      - SPARK_WORKER_CORES=1
+      - SPARK_RPC_AUTHENTICATION_ENABLED=no
+      - SPARK_RPC_ENCRYPTION_ENABLED=no
+    depends_on:
+      - spark-master
+    volumes:
+      - ./spark:/spark-job
+      - spark_output:/spark-output
+    networks:
+      - humus-net
+
+  # ── Spark Job (se ejecuta una vez y termina) ─────────────────────────────
+  spark-submit:
+    image: bitnami/spark:3.5
+    container_name: humus-spark-submit
+    depends_on:
+      - spark-master
+      - spark-worker
+    volumes:
+      - ./spark:/spark-job
+      - spark_output:/spark-output
+    networks:
+      - humus-net
+    command: >
+      bash -c "sleep 15 &&
+               spark-submit
+               --master spark://spark-master:7077
+               --deploy-mode client
+               /spark-job/job.py"
+    restart: "no"
+
+  # ── Microservicio Reportes ───────────────────────────────────────────────
+  reportes:
+    build: ./reportes
+    container_name: humus-reportes
+    ports:
+      - "3003:3003"
+    volumes:
+      - spark_output:/spark-output
+    depends_on:
+      - spark-submit
+    networks:
+      - humus-net
+
+networks:
+  humus-net:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  spark_output:

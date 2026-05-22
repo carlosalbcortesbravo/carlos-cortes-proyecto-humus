@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: clavesql
+      MYSQL_DATABASE: humus
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - humus-net
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+
+  productos:
+    image: humus-productos:latest
+    ports:
+      - "3000:3000"
+    networks:
+      - humus-net
+    deploy:
+      replicas: 3
+
+  usuarios:
+    image: humus-usuarios:latest
+    ports:
+      - "3001:3001"
+    networks:
+      - humus-net
+    deploy:
+      replicas: 3
+
+  ordenes:
+    image: humus-ordenes:latest
+    ports:
+      - "3002:3002"
+    networks:
+      - humus-net
+    deploy:
+      replicas: 3
+
+  front:
+    image: humus-front:latest
+    ports:
+      - "8080:80"
+    networks:
+      - humus-net
+    deploy:
+      replicas: 1
+
+  reportes:
+    image: humus-reportes:latest
+    ports:
+      - "3003:3003"
+    volumes:
+      - spark_output:/spark-output
+    networks:
+      - humus-net
+    deploy:
+      replicas: 1
+
+networks:
+  humus-net:
+    driver: overlay
+    attachable: true
+
+volumes:
+  mysql_data:
+  spark_output:

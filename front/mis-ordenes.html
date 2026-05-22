@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Humus — Mis Órdenes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy: #0a1628; --navy-mid: #112240; --navy-light: #1d3461;
+      --blue: #1e5cad; --blue-bright: #2d7dd2; --accent: #4fa3e0;
+      --white: #ffffff; --off-white: #f4f7fc; --gray: #8ba0bb;
+      --light-gray: #dde6f0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--off-white); }
+    nav {
+      background: var(--navy-mid); padding: 0 40px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 68px; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; }
+    .nav-brand .icon {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--blue), var(--accent));
+      border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .nav-brand span { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: var(--white); }
+    .nav-right { display: flex; align-items: center; gap: 12px; }
+    .nav-btn {
+      padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; transition: all 0.2s;
+    }
+    .nav-btn.shop { background: rgba(79,163,224,0.15); color: var(--accent); border: 1px solid rgba(79,163,224,0.3); }
+    .nav-btn.shop:hover { background: rgba(79,163,224,0.25); }
+    .nav-btn.logout { background: rgba(231,76,60,0.1); color: #e74c3c; border: 1px solid rgba(231,76,60,0.2); }
+    .nav-btn.logout:hover { background: rgba(231,76,60,0.2); }
+    .nav-user { color: var(--gray); font-size: 14px; }
+    .nav-user strong { color: var(--white); }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy-mid), var(--navy-light));
+      padding: 48px 40px; text-align: center;
+    }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; color: var(--white); margin-bottom: 8px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--gray); font-size: 15px; }
+
+    main { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+    .loading { text-align: center; padding: 60px; color: var(--gray); }
+    .empty-state {
+      text-align: center; padding: 80px 20px;
+      color: var(--gray);
+    }
+    .empty-state .icon { font-size: 56px; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 20px; color: var(--navy); margin-bottom: 8px; }
+    .btn-shop {
+      display: inline-block; margin-top: 20px;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-bright));
+      color: white; border-radius: 10px; text-decoration: none;
+      font-weight: 600; font-size: 14px;
+    }
+
+    .order-card {
+      background: var(--white); border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(10,22,40,0.07);
+      margin-bottom: 20px; overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+    .order-card:hover { box-shadow: 0 6px 24px rgba(10,22,40,0.12); }
+    .order-header {
+      padding: 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--off-white);
+    }
+    .order-id {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px; font-weight: 700; color: var(--navy);
+    }
+    .order-date { font-size: 13px; color: var(--gray); margin-top: 2px; }
+    .order-right { text-align: right; }
+    .order-total {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; color: var(--blue);
+    }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; margin-top: 4px;
+    }
+    .badge.pendiente { background: #fef3e2; color: #c07a00; }
+    .badge.pagado { background: #edfaf3; color: #1a7f4e; }
+    .badge.en_camino { background: #e8f0fe; color: #1e5cad; }
+    .badge.entregado { background: #f0f0f0; color: #555; }
+    .order-body { padding: 20px 24px; }
+    .order-info-row {
+      display: flex; gap: 24px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .order-info-item { font-size: 13px; color: var(--gray); }
+    .order-info-item strong { display: block; color: var(--navy); font-size: 14px; margin-bottom: 2px; }
+    .items-list { margin-top: 12px; }
+    .items-list-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray); margin-bottom: 10px; }
+    .item-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid var(--off-white);
+      font-size: 14px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-name { color: var(--navy); font-weight: 500; }
+    .item-qty { color: var(--gray); font-size: 13px; }
+    .item-subtotal { color: var(--blue); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="icon">🌱</div>
+    <span>Humus</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-user">Hola, <strong id="navNombre">...</strong></div>
+    <button class="nav-btn shop" onclick="window.location.href='tienda.html'">🛒 Ir a la tienda</button>
+    <button class="nav-btn logout" onclick="logout()">Salir</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>Mis <span>Órdenes</span></h1>
+  <p>Historial de todos tus pedidos en la tienda Humus</p>
+</div>
+
+<main>
+  <div id="content"><div class="loading">Cargando órdenes... 📋</div></div>
+</main>
+
+<script>
+  const API_ORDENES = 'http://localhost:3002';
+
+  const sesionRaw = localStorage.getItem('usuario');
+  if (!sesionRaw) { window.location.href = 'index.html'; }
+  const sesion = JSON.parse(sesionRaw);
+  document.getElementById('navNombre').textContent = sesion.nombre;
+
+  function logout() { localStorage.removeItem('usuario'); window.location.href = 'index.html'; }
+
+  function formatFecha(f) {
+    return new Date(f).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  async function cargarOrdenes() {
+    const content = document.getElementById('content');
+    try {
+      const res = await fetch(`${API_ORDENES}/ordenes`);
+      const todas = await res.json();
+      // Filtrar por email del usuario actual
+      const misOrdenes = todas.filter(o => o.email_cliente === sesion.email);
+
+      if (!misOrdenes.length) {
+        content.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">📦</div>
+            <h3>No tienes órdenes aún</h3>
+            <p>¡Realiza tu primer pedido en nuestra tienda!</p>
+            <a href="tienda.html" class="btn-shop">Ir a la tienda</a>
+          </div>`;
+        return;
+      }
+
+      content.innerHTML = misOrdenes.map(orden => {
+        let items = [];
+        try { items = typeof orden.items === 'string' ? JSON.parse(orden.items) : (orden.items || []); } catch {}
+        return `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <div class="order-id">Orden #${orden.id}</div>
+                <div class="order-date">${formatFecha(orden.fecha_creacion)}</div>
+              </div>
+              <div class="order-right">
+                <div class="order-total">$${Number(orden.precio_total).toLocaleString('es-CO')}</div>
+                <span class="badge ${orden.estado}">${orden.estado.replace('_', ' ')}</span>
+              </div>
+            </div>
+            <div class="order-body">
+              <div class="order-info-row">
+                ${orden.direccion_entrega ? `<div class="order-info-item"><strong>📍 Dirección</strong>${orden.direccion_entrega}</div>` : ''}
+                <div class="order-info-item"><strong>💳 Pago</strong>${orden.metodo_pago}</div>
+                <div class="order-info-item"><strong>📧 Correo</strong>${orden.email_cliente}</div>
+              </div>
+              ${items.length ? `
+                <div class="items-list">
+                  <div class="items-list-title">Productos</div>
+                  ${items.map(it => `
+                    <div class="item-row">
+                      <span class="item-name">${it.nombre}</span>
+                      <span class="item-qty">x${it.cantidad}</span>
+                      <span class="item-subtotal">$${(Number(it.precio) * it.cantidad).toLocaleString('es-CO')}</span>
+                    </div>`).join('')}
+                </div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    } catch {
+      content.innerHTML = '<p style="color:#e74c3c;padding:20px">Error al cargar las órdenes. Verifica el microservicio en puerto 3002.</p>';
+    }
+  }
+
+  cargarOrdenes();
+</script>
+</body>
+</html>
